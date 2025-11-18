@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iman's Clock</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@600&display=swap');
+
+        /* DEFAULT VARIABLES (Start in Void Mode) */
+        :root {
+            --bg-color: #1b1b1b;
+            --text-color: #e0e0e0;
+            --shadow-light: #262626;
+            --shadow-dark: #101010;
+            --accent-color: #00d2ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            transition: background-color 0.5s ease;
+            font-family: 'Orbitron', sans-serif;
+            gap: 35px;
+        }
+
+        /* --- THE CLOCK --- */
+        .clock-container {
+            width: 360px;
+            height: 190px;
+            background: var(--bg-color);
+            border-radius: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 
+                10px 10px 20px var(--shadow-dark), 
+                -10px -10px 20px var(--shadow-light);
+            transition: all 0.5s ease;
+        }
+
+        .time {
+            font-size: 3.8rem;
+            color: var(--text-color);
+            text-shadow: 0 0 10px rgba(255,255,255,0.1);
+            user-select: none;
+        }
+
+        .date {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.6;
+            margin-top: 5px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* --- CONTROLS --- */
+        .controls {
+            display: flex;
+            gap: 25px;
+        }
+
+        .btn {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg-color);
+            color: var(--text-color);
+            font-size: 1.4rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                8px 8px 15px var(--shadow-dark), 
+                -8px -8px 15px var(--shadow-light);
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover { transform: scale(1.05); }
+
+        .btn.active {
+            box-shadow: 
+                inset 5px 5px 10px var(--shadow-dark), 
+                inset -5px -5px 10px var(--shadow-light);
+            color: var(--accent-color);
+            text-shadow: 0 0 8px var(--accent-color);
+        }
+
+        /* --- PALETTE PICKER --- */
+        .palette-container {
+            display: flex;
+            gap: 15px;
+            padding: 20px 30px;
+            border-radius: 50px;
+            background: var(--bg-color);
+            box-shadow: 
+                inset 5px 5px 10px var(--shadow-dark), 
+                inset -5px -5px 10px var(--shadow-light);
+            transition: all 0.5s ease;
+        }
+
+        .color-dot {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid rgba(255,255,255,0.1);
+            transition: transform 0.2s;
+        }
+
+        .color-dot:hover { transform: scale(1.2); border-color: white; }
+
+        /* Theme Colors */
+        .dot-void    { background-color: #1b1b1b; }
+        .dot-navy    { background-color: #0f172a; }
+        .dot-crimson { background-color: #2b0a0d; }
+        .dot-forest  { background-color: #0a1f13; }
+        .dot-purple  { background-color: #180a29; }
+
+        /* --- SIGNATURE FOOTER --- */
+        .footer {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-color);
+            opacity: 0.4; /* Subtle look */
+            font-size: 0.8rem;
+            letter-spacing: 1.5px;
+            margin-top: 10px;
+            transition: color 0.5s ease;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="clock-container">
+        <div class="time" id="display">00:00:00</div>
+        <div class="date" id="dateDisplay">Loading...</div>
+    </div>
+
+    <div class="controls">
+        <button class="btn" id="soundBtn" onclick="toggleSound()" title="Sound On/Off">🔊</button>
+    </div>
+
+    <div class="palette-container">
+        <div class="color-dot dot-void"    onclick="setTheme('void')"    title="Void Gray"></div>
+        <div class="color-dot dot-navy"    onclick="setTheme('navy')"    title="Midnight Blue"></div>
+        <div class="color-dot dot-crimson" onclick="setTheme('crimson')" title="Vampire Red"></div>
+        <div class="color-dot dot-forest"  onclick="setTheme('forest')"  title="Deep Forest"></div>
+        <div class="color-dot dot-purple"  onclick="setTheme('purple')"  title="Nebula Purple"></div>
+    </div>
+
+    <div class="footer">Built BY Iman</div>
+
+    <script>
+        const tickSound = new Audio('https://cdn.freesound.org/previews/254/254316_4062622-lq.mp3');
+        tickSound.volume = 0.3;
+        let isSoundOn = false;
+
+        const themes = {
+            void:    { bg: '#1b1b1b', text: '#e0e0e0', light: '#262626', dark: '#101010', accent: '#00d2ff' },
+            navy:    { bg: '#0f172a', text: '#94a3b8', light: '#1e293b', dark: '#020617', accent: '#38bdf8' },
+            crimson: { bg: '#2b0a0d', text: '#ff8080', light: '#451a1e', dark: '#140203', accent: '#ff003c' },
+            forest:  { bg: '#0a1f13', text: '#80ffaa', light: '#143322', dark: '#010f07', accent: '#00ff66' },
+            purple:  { bg: '#180a29', text: '#d4aaff', light: '#2a1642', dark: '#090212', accent: '#bf00ff' }
+        };
+
+        function updateTime() {
+            const now = new Date();
+            let h = now.getHours();
+            let m = now.getMinutes();
+            let s = now.getSeconds();
+            h = h < 10 ? '0' + h : h;
+            m = m < 10 ? '0' + m : m;
+            s = s < 10 ? '0' + s : s;
+            document.getElementById('display').innerText = `${h}:${m}:${s}`;
+            
+            const options = { weekday: 'long', month: 'short', day: 'numeric' };
+            document.getElementById('dateDisplay').innerText = now.toLocaleDateString('en-US', options);
+
+            if (isSoundOn) {
+                tickSound.currentTime = 0;
+                tickSound.play().catch(e => {});
+            }
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        function toggleSound() {
+            isSoundOn = !isSoundOn;
+            const btn = document.getElementById('soundBtn');
+            if (isSoundOn) {
+                btn.classList.add('active');
+                tickSound.play(); 
+            } else {
+                btn.classList.remove('active');
+            }
+        }
+
+        function setTheme(themeName) {
+            const t = themes[themeName];
+            const root = document.documentElement.style;
+            root.setProperty('--bg-color', t.bg);
+            root.setProperty('--text-color', t.text);
+            root.setProperty('--shadow-light', t.light);
+            root.setProperty('--shadow-dark', t.dark);
+            root.setProperty('--accent-color', t.accent);
+        }
+    </script>
+</body>
+</html>
